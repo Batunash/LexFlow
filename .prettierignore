@@ -1,0 +1,8 @@
+{
+  "files": [
+    ".env"
+  ],
+  "rules": {
+    "mock-problem": "ignore"
+  }
+}

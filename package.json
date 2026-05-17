@@ -1,0 +1,52 @@
+{
+  "name": "lexflow-pipeline",
+  "version": "0.1.0",
+  "description": "LexFlow Content Pipeline - AI-powered vocabulary generation",
+  "type": "module",
+  "main": "dist/cli.js",
+  "bin": {
+    "lexflow": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "pipeline": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/ --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prepare": "husky install"
+  },
+  "keywords": [
+    "language-learning",
+    "vocabulary",
+    "spaced-repetition",
+    "nlp"
+  ],
+  "author": "LexFlow Team",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "dotenv": "^16.5.0",
+    "nanoid": "^5.1.5",
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "eslint": "^8.57.1",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "typescript": "^5.8.3",
+    "tsx": "^4.19.4",
+    "vitest": "^1.6.1",
+    "prettier": "^3.5.3",
+    "@types/better-sqlite3": "^7.6.12"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
