@@ -10,6 +10,13 @@ import { runCorpusGeneration } from './pipeline/01_corpus.js';
 import { runDefinitionsFetch } from './pipeline/02_definitions.js';
 import { runSentenceFetching } from './pipeline/03_sentences.js';
 import { runSentenceClassification } from './pipeline/04_classify.js';
+import { runSlangFetching } from './pipeline/05_slang.js';
+import { runDistractorGeneration } from './pipeline/06_distractors.js';
+import { runMnemonicGeneration } from './pipeline/07_mnemonics.js';
+import { runAudioGeneration } from './pipeline/08_audio.js';
+import { runGapFill } from './pipeline/09_gap_fill.js';
+import { runValidation } from './pipeline/10_validate.js';
+import { runUpload } from './pipeline/11_upload.js';
 import type { LanguageCode } from './types/index.js';
 
 dotenv.config();
@@ -92,79 +99,124 @@ program
     }
   });
 
-// Slang command (placeholder)
+// Slang command
 program
   .command('slang')
   .description('Fetch slang definitions from Urban Dictionary')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`🗣️  Fetching slang for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runSlangFetching(options.lang);
+    if (result.success) {
+      console.log(`✅ Slang fetched: ${result.fetched} words`);
+    } else {
+      console.error('❌ Slang fetch failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Distractors command (placeholder)
+// Distractors command
 program
   .command('distractors')
   .description('Generate distractor words using FastText')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`🎯 Generating distractors for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runDistractorGeneration(options.lang);
+    if (result.success) {
+      console.log(`✅ Distractors generated: ${result.generated} words`);
+    } else {
+      console.error('❌ Distractor generation failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Mnemonics command (placeholder)
+// Mnemonics command
 program
   .command('mnemonics')
   .description('Generate memory hooks from etymology')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`💡 Generating mnemonics for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runMnemonicGeneration(options.lang);
+    if (result.success) {
+      console.log(`✅ Mnemonics generated: ${result.generated} words`);
+    } else {
+      console.error('❌ Mnemonic generation failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Audio command (placeholder)
+// Audio command
 program
   .command('audio')
   .description('Generate TTS audio files')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`🔊 Generating audio for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runAudioGeneration(options.lang);
+    if (result.success) {
+      console.log(`✅ Audio generated: ${result.generated} words`);
+    } else {
+      console.error('❌ Audio generation failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Gap-fill command (placeholder)
+// Gap-fill command
 program
   .command('gap-fill')
   .description('Handle missing sentences with tiered fallback')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`🔧 Running gap-fill for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runGapFill(options.lang);
+    if (result.success) {
+      console.log(`✅ Gap fill complete: ${result.processed} words`);
+    } else {
+      console.error('❌ Gap fill failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Validate command (placeholder)
+// Validate command
 program
   .command('validate')
   .description('Validate all generated content')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`✓ Validating ${options.lang} content...`);
-    console.log('⏳ Coming soon...');
+    const result = await runValidation(options.lang);
+    if (result.success) {
+      console.log(`✅ Validation complete: ${result.validated} words`);
+      if (result.stats) {
+        console.log(
+          `   Pass rate: ${((result.stats.passed / result.stats.total) * 100).toFixed(1)}%`
+        );
+      }
+    } else {
+      console.error('❌ Validation failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Upload command (placeholder)
+// Upload command
 program
   .command('upload')
   .description('Upload to S3/CloudFront CDN')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .option('--bucket <name>', 'S3 bucket name')
   .action(async (options) => {
-    const bucket = options.bucket || 'default bucket';
-    console.log(`☁️  Uploading ${options.lang} content to ${bucket}...`);
-    console.log('⏳ Coming soon...');
+    const lang = options.lang as LanguageCode;
+    console.log(`☁️  Uploading ${lang} content to ${options.bucket || 'default bucket'}...`);
+    const result = await runUpload(lang);
+    if (result.success) {
+      console.log(`✅ Upload complete!`);
+      if (result.manifest) {
+        console.log(`   Total words: ${result.manifest.total_words}`);
+        console.log(`   CDN URL: ${result.manifest.json_url}`);
+      }
+    } else {
+      console.error('❌ Upload failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Generate command (full pipeline - phases 1-4)
+// Generate command (full pipeline)
 program
   .command('generate')
   .description('Run full pipeline for a language')
@@ -179,15 +231,44 @@ program
       { name: 'Definitions', cmd: async () => runDefinitionsFetch(lang, false) },
       { name: 'Sentences', cmd: async () => runSentenceFetching(lang) },
       { name: 'Classify', cmd: async () => runSentenceClassification(lang) },
+      { name: 'Slang', cmd: async () => runSlangFetching(lang) },
+      { name: 'Distractors', cmd: async () => runDistractorGeneration(lang) },
+      { name: 'Mnemonics', cmd: async () => runMnemonicGeneration(lang) },
+      { name: 'Audio', cmd: async () => runAudioGeneration(lang) },
+      { name: 'Gap Fill', cmd: async () => runGapFill(lang) },
+      { name: 'Validation', cmd: async () => runValidation(lang) },
     ];
 
     for (const stage of stages) {
       console.log(`\n--- Stage: ${stage.name} ---`);
-      await stage.cmd();
+      const result = await stage.cmd();
+
+      if (!result || 'success' in result) {
+        const success = 'success' in result ? (result as any).success : true;
+        if (!success) {
+          console.error(`❌ Stage ${stage.name} failed`);
+          process.exit(1);
+        }
+      }
+
       console.log(`✅ ${stage.name} complete`);
     }
 
-    console.log('\n✅ Full pipeline complete!');
+    // Upload if requested
+    if (options.upload) {
+      console.log(`\n--- Stage: Upload ---`);
+      const result = await runUpload(lang);
+      if (result.success) {
+        console.log(`✅ Upload complete!`);
+      } else {
+        console.error('❌ Upload failed');
+        process.exit(1);
+      }
+    }
+
+    console.log('\n\n🎉 Full pipeline complete!');
+    console.log(`\nOutput files:`);
+    console.log(`  data/output/${lang}/${lang}_validated.json`);
   });
 
 program.parse();
