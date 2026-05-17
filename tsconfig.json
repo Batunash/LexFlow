@@ -1,5 +1,5 @@
 {
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "src/pipeline/**/*"],
   "exclude": ["node_modules", "dist", "tests"],
   "compilerOptions": {
     "target": "ES2022",

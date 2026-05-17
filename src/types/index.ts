@@ -20,7 +20,7 @@ export interface LanguageConfig {
 }
 
 // ============================================
-// Word Data Structures
+// Word Data Structures (Progressive enrichment)
 // ============================================
 
 export interface WordEntry {
@@ -37,16 +37,6 @@ export interface Definition {
   part_of_speech?: string;
 }
 
-export interface WordWithDefinitions extends WordEntry {
-  definitions: Definition[];
-  pronunciation_ipa: string;
-  pronunciation_audio_url?: string;
-  etymology?: string;
-  related_words?: string[];
-}
-
-export type SentenceRegister = 'formal' | 'neutral' | 'casual' | 'slang' | 'vulgar';
-
 export interface Sentence {
   text: string;
   language: string;
@@ -57,10 +47,23 @@ export interface Sentence {
   register: SentenceRegister;
 }
 
+export type SentenceRegister = 'formal' | 'neutral' | 'casual' | 'slang' | 'vulgar';
+
+// Base word with definitions
+export interface WordWithDefinitions extends WordEntry {
+  definitions: Definition[];
+  pronunciation_ipa: string;
+  pronunciation_audio_url?: string;
+  etymology?: string;
+  related_words?: string[];
+}
+
+// Word with sentences
 export interface WordWithSentences extends WordWithDefinitions {
   sentences: Sentence[];
 }
 
+// Word with slang info
 export interface WordWithSlang extends WordWithSentences {
   slang_definition?: {
     definition: string;
@@ -71,24 +74,29 @@ export interface WordWithSlang extends WordWithSentences {
   register: SentenceRegister;
 }
 
+// Word with distractors
 export interface WordWithDistractors extends WordWithSlang {
   distractors: string[];
 }
 
+// Word with mnemonic
 export interface WordWithMnemonic extends WordWithDistractors {
   mnemonic_hint?: string;
 }
 
+// Word with audio URLs
 export interface WordWithAudio extends WordWithMnemonic {
   audio_url: string;
   sentence_audio_urls: string[];
 }
 
+// Word after gap fill
 export interface WordWithGapFill extends WordWithAudio {
   gap_fill_applied: boolean;
   gap_fill_tier: 1 | 2 | 3 | null;
 }
 
+// Validation issues
 export interface ValidationIssue {
   rule: string;
   severity: 'error' | 'warning';
@@ -96,15 +104,13 @@ export interface ValidationIssue {
   field: string;
 }
 
+// Word after validation
 export interface WordWithValidation extends WordWithGapFill {
   validation_status: 'passed' | 'failed';
   validation_errors: ValidationIssue[];
 }
 
-// ============================================
-// Final Output
-// ============================================
-
+// Final enriched word entry
 export interface FinalWordEntry extends WordWithValidation {
   difficulty_default: number;
   tags: string[];

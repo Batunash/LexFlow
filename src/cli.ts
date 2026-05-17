@@ -8,6 +8,9 @@ import { program } from 'commander';
 import dotenv from 'dotenv';
 import { runCorpusGeneration } from './pipeline/01_corpus.js';
 import { runDefinitionsFetch } from './pipeline/02_definitions.js';
+import { runSentenceFetching } from './pipeline/03_sentences.js';
+import { runSentenceClassification } from './pipeline/04_classify.js';
+import type { LanguageCode } from './types/index.js';
 
 dotenv.config();
 
@@ -31,14 +34,12 @@ program
   .description('Generate word frequency corpus')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    const language = options.lang;
-    console.log(`📝 Generating corpus for ${language}...`);
-    const result = await runCorpusGeneration(language);
+    const result = await runCorpusGeneration(options.lang);
     if (result.success) {
       console.log(`✅ Corpus generated: ${result.wordsCount} words`);
     } else {
       console.error('❌ Corpus generation failed:');
-      result.errors.forEach((e) => console.error(`   - ${e}`));
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
     }
   });
 
@@ -49,9 +50,7 @@ program
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .option('--refresh', 'Force refresh cached definitions', false)
   .action(async (options) => {
-    const language = options.lang;
-    console.log(`📚 Fetching definitions for ${language}...`);
-    const result = await runDefinitionsFetch(language, options.refresh);
+    const result = await runDefinitionsFetch(options.lang, options.refresh);
     if (result.success) {
       console.log(`✅ Definitions fetched: ${result.fetched} words`);
       if (result.errors.length > 0) {
@@ -59,28 +58,38 @@ program
       }
     } else {
       console.error('❌ Definitions fetch failed:');
-      result.errors.forEach((e) => console.error(`   - ${e}`));
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
     }
   });
 
-// Sentences command (placeholder)
+// Sentences command
 program
   .command('sentences')
   .description('Fetch sentences from Tatoeba')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`📖 Fetching sentences for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runSentenceFetching(options.lang);
+    if (result.success) {
+      console.log(`✅ Sentences fetched: ${result.fetched} words`);
+    } else {
+      console.error('❌ Sentence fetching failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
-// Classify command (placeholder)
+// Classify command
 program
   .command('classify')
   .description('Classify sentences by register')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .action(async (options) => {
-    console.log(`🏷️  Classifying sentences for ${options.lang}...`);
-    console.log('⏳ Coming soon...');
+    const result = await runSentenceClassification(options.lang);
+    if (result.success) {
+      console.log(`✅ Sentences classified: ${result.classified} words`);
+    } else {
+      console.error('❌ Classification failed:');
+      result.errors.forEach((e: string) => console.error(`   - ${e}`));
+    }
   });
 
 // Slang command (placeholder)
@@ -155,17 +164,30 @@ program
     console.log('⏳ Coming soon...');
   });
 
-// Generate command (full pipeline)
+// Generate command (full pipeline - phases 1-4)
 program
   .command('generate')
   .description('Run full pipeline for a language')
   .requiredOption('--lang <code>', 'Language code (tr, en, de, it)')
   .option('--upload', 'Upload to S3 after generation', false)
   .action(async (options) => {
-    console.log(`🚀 Running full pipeline for ${options.lang}...`);
-    await runCorpusGeneration(options.lang);
-    await runDefinitionsFetch(options.lang, false);
-    console.log('✅ Full pipeline complete!');
+    const lang = options.lang as LanguageCode;
+    console.log(`🚀 Running full pipeline for ${lang}...`);
+
+    const stages = [
+      { name: 'Corpus', cmd: async () => runCorpusGeneration(lang) },
+      { name: 'Definitions', cmd: async () => runDefinitionsFetch(lang, false) },
+      { name: 'Sentences', cmd: async () => runSentenceFetching(lang) },
+      { name: 'Classify', cmd: async () => runSentenceClassification(lang) },
+    ];
+
+    for (const stage of stages) {
+      console.log(`\n--- Stage: ${stage.name} ---`);
+      await stage.cmd();
+      console.log(`✅ ${stage.name} complete`);
+    }
+
+    console.log('\n✅ Full pipeline complete!');
   });
 
 program.parse();
