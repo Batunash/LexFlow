@@ -9,17 +9,20 @@
   },
   "scripts": {
     "build": "tsc",
-    "dev": "tsx src/cli.ts",
+    "dev": "tsx pipeline/src/cli.ts",
     "start": "node dist/cli.js",
-    "pipeline": "tsx src/cli.ts",
+    "pipeline": "tsx pipeline/src/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src/ --ext .ts",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "lint": "eslint pipeline/src/ --ext .ts",
+    "lint:fix": "eslint pipeline/src/ --ext .ts --fix",
+    "format": "prettier --write \"pipeline/src/**/*.ts\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"pipeline/src/**/*.ts\" \"tests/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "prepare": "husky install"
+    "audit": "npm audit",
+    "audit:fix": "npm audit fix"
   },
   "keywords": [
     "language-learning",
@@ -31,20 +34,18 @@
   "license": "MIT",
   "dependencies": {
     "commander": "^12.1.0",
-    "dotenv": "^16.5.0",
-    "nanoid": "^5.1.5",
-    "sql.js": "^1.12.0"
+    "dotenv": "^16.5.0"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",
-    "eslint": "^8.57.1",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
-    "typescript": "^5.8.3",
-    "tsx": "^4.19.4",
-    "vitest": "^1.6.1",
+    "@vitest/coverage-v8": "^4.1.6",
+    "eslint": "^8.57.1",
     "prettier": "^3.5.3",
-    "@types/better-sqlite3": "^7.6.12"
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.6"
   },
   "engines": {
     "node": ">=20.0.0"

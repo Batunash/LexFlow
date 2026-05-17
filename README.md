@@ -1,6 +1,37 @@
 # LexFlow Content Pipeline
 
-AI-powered vocabulary content generation pipeline for the LexFlow language learning app.
+AI-powered vocabulary content generation pipeline for the LexFlow language learning mobile app.
+
+## Overview
+
+LexFlow teaches users the 2,000 most common words in any language through a fully automated AI pipeline. This content pipeline generates:
+
+- Word frequency lists (SUBTLEX)
+- Definitions and IPA (Wiktionary)
+- Example sentences (Tatoeba corpus)
+- Semantic distractors (FastText)
+- Audio files (Coqui TTS / espeak-ng)
+- Mnemonic memory hooks
+
+All content is generated at build-time with zero runtime API costs.
+
+## Project Structure
+
+```
+lexflow/
+├── pipeline/
+│   ├── src/
+│   │   ├── pipeline/       # 11 pipeline stages (01-11)
+│   │   ├── lib/            # Shared utilities
+│   │   ├── types/          # TypeScript interfaces
+│   │   └── config/         # Configuration
+│   └── tests/
+│       ├── unit/           # Unit tests
+│       └── integration/    # Integration tests
+├── data/                   # Generated output
+├── audio/                  # Generated audio files
+└── .github/workflows/      # CI/CD
+```
 
 ## Quick Start
 
@@ -8,91 +39,32 @@ AI-powered vocabulary content generation pipeline for the LexFlow language learn
 # Install dependencies
 npm install
 
-# Run development version
-npm run dev pipeline -- --help
-
-# Build for production
-npm run build
-
-# Run a specific stage
-npm run pipeline -- corpus --lang tr
-```
-
-## Prerequisites
-
-- Node.js 22+
-- Python 3.8+ (for Coqui TTS)
-- 8GB+ RAM (for FastText vectors)
-- AWS CLI configured (for uploads)
-
-## Setup
-
-### 1. Download Datasets
-
-```bash
-npm run pipeline -- setup
-```
-
-This will download:
-- SUBTLEX frequency lists
-- Tatoeba corpus
-- FastText vectors
-
-### 2. Configure Environment
-
-```bash
-cp .env.example .env
-# Edit .env with your credentials
-```
-
-### 3. Run Pipeline
-
-```bash
-# Generate for Turkish
-npm run pipeline -- generate --lang tr
-
-# Run individual stages
+# Run a single stage
 npm run pipeline -- corpus --lang tr
 npm run pipeline -- definitions --lang tr
-npm run pipeline -- sentences --lang tr
-# ... etc
+
+# Run full pipeline
+npm run pipeline -- generate --lang tr
+
+# Run tests
+npm test
 ```
 
 ## Pipeline Stages
 
-1. **corpus** - Generate 2,000-word frequency list from SUBTLEX
-2. **definitions** - Fetch definitions, IPA, etymology from Wiktionary
-3. **sentences** - Look up example sentences from Tatoeba
-4. **classify** - Classify sentences by register (formal/casual/slang)
-5. **slang** - Fetch slang definitions from Urban Dictionary
-6. **distractors** - Generate distractor words using FastText
-7. **mnemonics** - Create memory hooks from etymology
-8. **audio** - Generate TTS audio with Coqui/espeak
-9. **gap_fill** - Handle missing sentences with tiered fallback
-10. **validate** - Run validation rules
-11. **upload** - Upload to S3/CloudFront CDN
-
-## Project Structure
-
-```
-src/
-├── pipeline/      # Pipeline stage scripts (01-11)
-├── lib/          # Shared libraries (FSRS, TTS, FastText)
-├── types/        # TypeScript interfaces
-├── config/       # Configuration
-└── cli.ts        # CLI entry point
-
-data/
-├── raw/          # Downloaded datasets
-├── sqlite/       # SQLite databases
-├── vectors/      # FastText vectors
-└── output/       # Generated JSON
-
-tests/
-├── unit/         # Unit tests
-├── integration/  # Integration tests
-└── fixtures/     # Test fixtures
-```
+| Stage | Command | Description |
+|-------|---------|-------------|
+| 01 | `corpus` | Generate 2,000-word frequency list |
+| 02 | `definitions` | Fetch from Wiktionary API |
+| 03 | `sentences` | Fetch from Tatoeba corpus |
+| 04 | `classify` | Classify sentences by register |
+| 05 | `slang` | Fetch slang from Urban Dictionary |
+| 06 | `distractors` | Generate semantic distractors |
+| 07 | `mnemonics` | Generate memory hooks |
+| 08 | `audio` | Generate TTS audio |
+| 09 | `gap-fill` | Handle missing sentences |
+| 10 | `validate` | Validate all content |
+| 11 | `upload` | Upload to S3/CDN |
 
 ## Testing
 
@@ -100,12 +72,53 @@ tests/
 # Run all tests
 npm test
 
+# Run with coverage
+npm run test:coverage
+
 # Watch mode
 npm run test:watch
-
-# Coverage report
-npm run test:coverage
 ```
+
+### Test Coverage
+
+- **Unit Tests**: Types, config, corpus, distractors, validator, gap-fill
+- **Integration Tests**: Full pipeline workflow
+- **Total**: 76 tests across 7 test files
+
+## CI/CD
+
+Automated workflows on every push/PR:
+
+- **Test**: Run tests on Node 20 & 22
+- **Lint**: ESLint + Prettier
+- **Build**: TypeScript compilation
+- **Security**: npm audit + code scanning
+
+## Environment Variables
+
+```bash
+AWS_ACCESS_KEY_ID=        # S3 upload
+AWS_SECRET_ACCESS_KEY=    # S3 upload
+AWS_REGION=eu-west-1      # AWS region
+AWS_S3_BUCKET=lexflow-content
+
+CLAUDE_API_KEY=           # Optional: AI gap fill
+```
+
+## Supported Languages
+
+- Turkish (tr)
+- English (en)
+- German (de)
+- Italian (it)
+
+## Security
+
+- No hardcoded credentials
+- Rate limiting on external APIs
+- TypeScript strict mode
+- Regular npm audits
+- See [SECURITY.md](SECURITY.md) for details
 
 ## License
 

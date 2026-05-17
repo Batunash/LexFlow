@@ -36,8 +36,20 @@ Thumbs.db
 # Testing
 coverage/
 .nyc_output/
+*.lcov
 
 # Temporary
 tmp/
 temp/
 *.tmp
+
+# Security
+*.key
+*.pem
+*.crt
+security-audit.json
+audit-results.json
+
+# Build artifacts
+*.tsbuildinfo
+.swc
