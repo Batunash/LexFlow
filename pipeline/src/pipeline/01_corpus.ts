@@ -50,12 +50,33 @@ export class CorpusGenerator {
     const content = readFileSync(filepath, 'utf-8');
     const lines = content.split('\n').filter((line) => line.trim());
 
+    // Check if file has header (contains 'rank' or 'word')
     const startIndex = lines[0].includes('rank') || lines[0].includes('word') ? 1 : 0;
 
     return lines.slice(startIndex).map((line) => {
-      const parts = line.split('\t');
-      const rank = parseInt(parts[0], 10);
-      const wordWithPos = parts[1] || '';
+      // Split by whitespace (space or tab) and filter empty strings
+      const parts = line.split(/\s+/).filter((p) => p.length > 0);
+
+      // Handle different formats:
+      // Format 1: rank word ... (standard SUBTLEX)
+      // Format 2: word frequency (our downloaded file)
+      let rank: number;
+      let wordWithPos: string;
+
+      if (parts.length >= 2 && !isNaN(parseInt(parts[0], 10))) {
+        // Standard format: rank first
+        rank = parseInt(parts[0], 10);
+        wordWithPos = parts[1] || '';
+      } else if (parts.length >= 2 && !isNaN(parseInt(parts[1], 10))) {
+        // Our format: word first, frequency second
+        rank = parseInt(parts[1], 10);
+        wordWithPos = parts[0] || '';
+      } else {
+        // Fallback: use line as word, rank from position
+        rank = 0;
+        wordWithPos = parts[0] || '';
+      }
+
       const word = wordWithPos.split('/')[0].trim().toLowerCase();
       const posString = wordWithPos.includes('/') ? wordWithPos.split('/')[1] : '';
       const pos_tags = posString

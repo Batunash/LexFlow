@@ -136,33 +136,47 @@ export class AudioGenerator {
   }
 
   /**
-   * Create a minimal valid WAV file (placeholder)
+   * Create a valid silent WAV file
    */
   private createPlaceholderWav(text: string): Buffer {
-    // Minimal WAV file header (44 bytes) + data
-    const data = Buffer.from(`Audio: ${text}`, 'utf-8');
-    const header = Buffer.alloc(44);
+    const sampleRate = this.config.sampleRate;
+    // Duration of 0.5 seconds for each audio file
+    const duration = 0.5;
+    const numSamples = sampleRate * duration;
+    const numChannels = 1; // mono
+    const bitsPerSample = 16;
+    const bytesPerSample = bitsPerSample / 8;
+    const dataSize = numSamples * numChannels * bytesPerSample;
+    const fileSize = 44 + dataSize;
+
+    const buffer = Buffer.alloc(fileSize);
 
     // RIFF header
-    header.write('RIFF', 0);
-    header.writeUInt32LE(36 + data.length, 4);
-    header.write('WAVE', 8);
+    buffer.write('RIFF', 0);
+    buffer.writeUInt32LE(fileSize - 8, 4); // file size - 8
+    buffer.write('WAVE', 8);
 
-    // fmt chunk
-    header.write('fmt ', 12);
-    header.writeUInt32LE(16, 16); // chunk size
-    header.writeUInt16LE(1, 20); // PCM format
-    header.writeUInt16LE(1, 22); // mono
-    header.writeUInt32LE(this.config.sampleRate, 24);
-    header.writeUInt32LE(this.config.sampleRate, 28); // byte rate
-    header.writeUInt16LE(2, 32); // block align
-    header.writeUInt16LE(16, 34); // bits per sample
+    // fmt sub-chunk
+    buffer.write('fmt ', 12);
+    buffer.writeUInt32LE(16, 16); // sub-chunk size (16 for PCM)
+    buffer.writeUInt16LE(1, 20); // audio format (1 = PCM)
+    buffer.writeUInt16LE(numChannels, 22); // number of channels
+    buffer.writeUInt32LE(sampleRate, 24); // sample rate
+    buffer.writeUInt32LE(sampleRate * numChannels * bytesPerSample, 28); // byte rate
+    buffer.writeUInt16LE(numChannels * bytesPerSample, 32); // block align
+    buffer.writeUInt16LE(bitsPerSample, 34); // bits per sample
 
-    // data chunk
-    header.write('data', 36);
-    header.writeUInt32LE(data.length, 40);
+    // data sub-chunk
+    buffer.write('data', 36);
+    buffer.writeUInt32LE(dataSize, 40); // data size
 
-    return Buffer.concat([header, data]);
+    // Fill the data with silence (zeros for 16-bit PCM)
+    for (let i = 0; i < dataSize; i += 2) {
+      // 16-bit little endian
+      buffer.writeInt16LE(0, 44 + i);
+    }
+
+    return buffer;
   }
 
   /**

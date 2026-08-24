@@ -18,8 +18,32 @@ import { runGapFill } from './pipeline/09_gap_fill.js';
 import { runValidation } from './pipeline/10_validate.js';
 import { runUpload } from './pipeline/11_upload.js';
 import type { LanguageCode } from './types/index.js';
+import { join } from 'path';
+import { mkdirSync, writeFileSync, existsSync, createWriteStream } from 'fs';
+import { pipeline } from 'stream';
+import { promisify } from 'util';
+import https from 'https';
 
 dotenv.config();
+
+// Helper function to download files
+async function downloadFile(url: string, destination: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const file = createWriteStream(destination);
+    https.get(url, (response) => {
+      if (response.statusCode!== 200) {
+        reject(new Error(`Failed to download '${url}' (${response.statusCode})`));
+        return;
+      }
+      response.pipe(file);
+      file.on('finish', () => {
+        file.close(() => resolve());
+      });
+    }).on('error', (err) => {
+      fs.unlink(destination, () => reject(err));
+    });
+  });
+}
 
 program.name('lexflow').description('LexFlow Content Pipeline').version('0.1.0');
 

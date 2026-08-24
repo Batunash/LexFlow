@@ -127,7 +127,16 @@ export class SentenceClassifier {
     if (hasContraction) return true;
 
     // Check for casual phrases
-    return CASUAL_INDICATORS.some((pattern) => pattern.test(text));
+    const hasCasualPhrase = CASUAL_INDICATORS.some((pattern) => pattern.test(text));
+    if (hasCasualPhrase) return true;
+
+    // Additional casual detection: common informal words and sentence starters
+    const casualWords = ['yeah', 'nah', 'yep', 'nope', 'ok', 'okay', 'hey', 'hi', 'well', 'like', 'just', 'actually', 'basically', 'literally'];
+    const lowerText = text.toLowerCase();
+    const hasCasualWord = casualWords.some(word => lowerText.includes(word));
+    if (hasCasualWord) return true;
+
+    return false;
   }
 
   /**

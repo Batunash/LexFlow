@@ -241,24 +241,24 @@ export async function runSentenceFetching(
 function generateSampleSentences(word: string, language: LanguageCode): Sentence[] {
   const templates: Record<LanguageCode, string[]> = {
     tr: [
-      '${word} çok ilginç bir kelime.',
-      'Bugün ${word} hakkında düşündüm.',
-      '${word} anlamı oldukça net.',
+      'Bu cümle ${word} kelimesinin kullanımını göstermektedir ve çok ilginç bir örnek teşkil eder.',
+      'Bugün arkadaşımla ${word} hakkında uzun bir konuşma yaptık ve anlaşmaya vardık.',
+      '${word} kelimesinin anlamı dil öğrenenler için oldukça net ve anlaşılır.',
     ],
     en: [
-      'This is a ${word} sentence example.',
-      'I use ${word} every day.',
-      '${word} is an important concept.',
+      'This is a ${word} sentence example that demonstrates proper usage in context.',
+      'I use ${word} every day in my conversations with friends and colleagues.',
+      '${word} is an important concept that everyone should understand thoroughly.',
     ],
     de: [
-      'Dies ist ein ${word} Satz.',
-      'Ich benutze ${word} taglich.',
-      '${word} ist ein wichtiges Wort.',
+      'Dies ist ein Beispielsatz mit dem Wort ${word}, der die korrekte Verwendung zeigt.',
+      'Ich benutze ${word} täglich in meiner Arbeit und im privaten Bereich.',
+      '${word} ist ein wichtiges Vokabel, das im Sprachunterricht gelehrt wird.',
     ],
     it: [
-      'Questo è un esempio di ${word}.',
-      'Uso ${word} ogni giorno.',
-      '${word} è un concetto importante.',
+      "Questo è un esempio di frase con la parola ${word} che mostra l'uso contestuale.",
+      "Uso ${word} ogni giorno quando parlo con la mia famiglia e i miei amici.",
+      "${word} è un concetto importante che deve essere studiato con attenzione.",
     ],
   };
 
